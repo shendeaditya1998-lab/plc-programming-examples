@@ -1,0 +1,118 @@
+1. Motor Start/Stop with Interlock
+(* Motor Control with Start/Stop and Safety Interlock *)
+
+VAR
+    Start_Button : BOOL;
+    Stop_Button  : BOOL;
+    Motor_Running : BOOL;
+    Safety_OK : BOOL;
+END_VAR
+
+IF Safety_OK = TRUE THEN
+
+    IF Start_Button = TRUE THEN
+        Motor_Running := TRUE;
+    END_IF;
+
+    IF Stop_Button = TRUE THEN
+        Motor_Running := FALSE;
+    END_IF;
+
+ELSE
+    Motor_Running := FALSE; (* Immediate stop on safety fault *)
+END_IF;
+2. Pump Alternation Logic (Lead/Lag Pumps)
+VAR
+    Pump1, Pump2 : BOOL;
+    Start_Condition : BOOL;
+    Pump_Select : BOOL; (* 0 = Pump1 lead, 1 = Pump2 lead *)
+END_VAR
+
+IF Start_Condition THEN
+
+    IF Pump_Select = FALSE THEN
+        Pump1 := TRUE;
+        Pump2 := FALSE;
+    ELSE
+        Pump1 := FALSE;
+        Pump2 := TRUE;
+    END_IF;
+
+ELSE
+    Pump1 := FALSE;
+    Pump2 := FALSE;
+END_IF;
+3. Simple PID Controller (Temperature Control Concept)
+VAR
+    Setpoint : REAL;
+    ProcessValue : REAL;
+    Error : REAL;
+    Kp : REAL := 2.0;
+    Output : REAL;
+END_VAR
+
+Error := Setpoint - ProcessValue;
+
+Output := Kp * Error;
+
+👉 (You can later expand this into full PID with Ki, Kd)
+
+4. Analog Signal Scaling (0–10V to Engineering Units)
+VAR
+    Raw_Value : INT;   (* 0 - 27648 Siemens analog input *)
+    Scaled_Value : REAL;
+    Min_EU : REAL := 0.0;
+    Max_EU : REAL := 100.0;
+END_VAR
+
+Scaled_Value := (REAL(Raw_Value) / 27648.0) * (Max_EU - Min_EU) + Min_EU;
+5. Alarm Handling System
+VAR
+    Temp : REAL;
+    High_Alarm : BOOL;
+    High_Alarm_Setpoint : REAL := 80.0;
+END_VAR
+
+IF Temp > High_Alarm_Setpoint THEN
+    High_Alarm := TRUE;
+ELSE
+    High_Alarm := FALSE;
+END_IF;
+6. Simple State Machine (Industrial Process Control)
+VAR
+    State : INT := 0;
+END_VAR
+
+CASE State OF
+
+0: (* Idle *)
+    IF Start_Command THEN
+        State := 10;
+    END_IF;
+
+10: (* Running *)
+    IF Stop_Command THEN
+        State := 0;
+    END_IF;
+
+    IF Fault THEN
+        State := 99;
+    END_IF;
+
+99: (* Fault State *)
+    IF Reset THEN
+        State := 0;
+    END_IF;
+
+END_CASE;
+7. Counter Example (Production Count)
+VAR
+    Product_Sensor : BOOL;
+    Counter : INT := 0;
+    Last_State : BOOL := FALSE;
+END_VAR
+
+IF Product_Sensor = TRUE AND Last_State = FALSE THEN
+    Counter := Counter + 1;
+END_IF;
+
